@@ -74,7 +74,7 @@ function run(string $root, bool $apply): int
     $lock = fopen(__FILE__, 'r');
     if (!flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('busy');
 
-    $state = __DIR__ . '/state/';
+    $state = __DIR__ . '/state';
     if ($apply && !is_dir($state) && !mkdir($state, 0700)) throw new RuntimeException('permissions');
     chdir($root);
     require $root . '/config.php';
@@ -93,12 +93,13 @@ function run(string $root, bool $apply): int
         $entry = $name . '.php';
         $phase = 'inspect';
         try {
-            $record = (new PluginModel())->where($key)->field('id,status,version')->find();
+            $fields = $name === 'GeetestCaptcha' ? 'id,status,version,config' : 'id,status,version';
+            $record = (new PluginModel())->where($key)->field($fields)->find();
             if (!$record) continue;
             $from = (string)$record['version'];
             $to = entryVersion($base . $prefix . $entry);
             $marker = $base . $module . '/' . $name . '_version.txt';
-            $receipt = $state . hash('sha256', $root) . '-' . $name . '-' . (int)$record['id'] . '.json';
+            $receipt = $state . '/' . hash('sha256', $root) . '-' . $name . '-' . (int)$record['id'] . '.json';
             $last = is_file($receipt) ? json_decode(file_get_contents($receipt), true) : [];
             if (!is_array($last) || isset($last['pending'])) throw new RuntimeException('review');
             if ($from === $to) {
@@ -126,11 +127,23 @@ function run(string $root, bool $apply): int
             $phase = 'verify';
             $files = releaseFiles($base, $prefix, $spec, $to);
             verify($base, $prefix, $entry, $files);
+            // V10 commits before writing the marker. Check both the file and its parent.
+            $phase = 'preflight';
+            if (!is_writable($base . $module) || !is_writable($root . '/runtime')
+                || (file_exists($state) ? (!is_dir($state) || !is_writable($state)) : !is_writable(__DIR__))
+                || is_link($marker) || (file_exists($marker) && (!is_file($marker)
+                    || !is_readable($marker) || !is_writable($marker)))) {
+                throw new RuntimeException('permissions');
+            }
+            // Mirror the captcha plugin's read-only check before recording a migration.
+            if ($name === 'GeetestCaptcha') {
+                $raw = (string) $record['config'];
+                if ($raw !== '' && !is_array(json_decode($raw, true))) throw new RuntimeException('config');
+            }
             if (!$apply) {
                 echo "READY $name $from -> $to\n";
                 continue;
             }
-            if (!is_writable($base . $module) || !is_writable($root . '/runtime')) throw new RuntimeException('permissions');
             $phase = 'upgrade';
             // A crash during a migration must never cause a blind retry.
             saveState($receipt, ['pending' => $to, 'from' => $from]);
@@ -164,7 +177,7 @@ function saveState(string $path, array $data): void
 
 function reason(Throwable $e): string
 {
-    $allowed = ['range','incomplete','manifest','version','permissions','rejected',
+    $allowed = ['config','range','incomplete','manifest','version','permissions','rejected',
         'unexpected-file','review','postcondition','webroot','site','catalog','root','busy','unsupported'];
     return in_array($e->getMessage(), $allowed, true) ? $e->getMessage() : get_class($e);
 }

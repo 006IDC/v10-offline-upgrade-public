@@ -19,7 +19,12 @@ if ($argc !== 2 || !is_file($argv[1] . '/.offline-test-fixture')) {
 $base = realpath($argv[1]) . '/';
 
 $catalog = json_decode(file_get_contents(__DIR__ . '/catalog.json'), true);
-check(count($catalog) === 9);
+$names = array_keys($catalog);
+sort($names);
+check($names === [
+    'CommunityGroupBuy', 'EasyPayGateway', 'GeetestCaptcha', 'SixClientCare',
+    'SixCustomerGrade', 'SixDistribution', 'SixRecommend', 'SixVoucher',
+]);
 foreach ($catalog as $name => $spec) {
     $prefix = $spec['module'] . '/' . $spec['folder'] . '/';
     $entry = $name . '.php';

@@ -1,10 +1,12 @@
-# V10 独立覆盖升级任务 1.1.1（离线版）
+# V10 独立覆盖升级任务 1.1.2（离线版）
 
-[下载任务 ZIP](https://github.com/006IDC/v10-offline-upgrade-public/releases/download/v1.1.1/v10-offline-upgrade-1.1.1.zip) · [核对 SHA-256](https://github.com/006IDC/v10-offline-upgrade-public/releases/download/v1.1.1/SHA256SUMS.txt)
+[下载任务 ZIP](https://github.com/006IDC/v10-offline-upgrade-public/releases/download/v1.1.2/v10-offline-upgrade-1.1.2.zip) · [核对 SHA-256](https://github.com/006IDC/v10-offline-upgrade-public/releases/download/v1.1.2/SHA256SUMS.txt)
 
 适用智简魔方 V10 10.7.5 单站点。每站设置一次。此包放在网站之外，不能导入到 V10 插件管理。各款插件仍按原方式独立安装、启停和卸载。只安装其中一款也可以使用。卸掉定时任务只会停止自动升级。
 
-**已经装过任务 1.0.0 或 1.1.0 的站点** 请在没有任务正在执行时，将本包中的 upgrade.php、catalog.json 和 README.md 覆盖到原任务目录，保留原 state 目录、站点路径、权限和定时设置。只需更新这一次任务文件。1.0.0 不能识别新包里的额外清单文件。
+**仅用于下表中的独立插件。** 本版不处理「用户等级与推广权益」或同名的其他等级实现。更新任务不会停用它们，也不会转移等级、邀请关系、佣金或提现。旧站如有待核记录，请先用原任务核对处理。切勿用独立等级覆盖整合版。
+
+**更新已有任务** 请在没有任务正在执行时，将本包中的 upgrade.php、catalog.json 和 README.md 覆盖到原任务目录，保留原 state 目录、站点路径、权限和定时设置。只需更新这一次任务文件。1.0.0 不能识别新包里的额外清单文件。
 
 ## 首次设置
 
@@ -33,12 +35,11 @@
 
 确认日志出现目标插件的 `UPDATED`，并核对后台版本。已是目标版本时重复运行不会再次升级。
 
-## 支持范围
+## 支持的独立插件
 
 | 插件与正式下载 | 最早支持 | 旧包兼容版本 | 首个内置清单版本 |
 |---|---|---|---|
 | [用户关怀](https://github.com/006IDC/v10-client-care-public/releases/latest) | 0.5.2 | 0.5.3 | 0.5.4 |
-| [用户等级与推广权益](https://github.com/006IDC/v10-client-level-public/releases/latest) | 2.0.6 | 2.0.7 | 2.0.8 |
 | [独立用户等级](https://github.com/006IDC/v10-customer-grade-public/releases/latest) | 1.1.9 | 1.1.10 | 1.1.11 |
 | [销售中心](https://github.com/006IDC/v10-distribution-public/releases/latest) | 3.0.8 | 3.0.9 | 3.0.10 |
 | [易支付](https://github.com/006IDC/v10-easypay-gateway-public/releases/latest) | 1.0.7 | 1.0.8 | 1.0.9 |

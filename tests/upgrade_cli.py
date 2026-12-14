@@ -16,6 +16,7 @@ namespace app\admin\model {
         function where($key) { $this->key = $key; return $this; }
         function field($fields) { return $this; }
         function find() {
+            if ($this->key['name'] === 'IdcsmartClientLevel') throw new \RuntimeException('Retired plugin queried');
             if ($this->key['name'] !== 'GeetestCaptcha') return null;
             return ['id'=>17, 'status'=>0, 'config'=>file_get_contents('settings'),
                 'version'=>trim(file_get_contents('version'))];
@@ -60,6 +61,12 @@ with tempfile.TemporaryDirectory() as tmp:
     (site/'settings').write_text('{}')
     marker.write_text('1.3.12')
     (task/'state').mkdir()
+    catalog = task/'catalog.json'
+    original_catalog = catalog.read_bytes()
+    for invalid in (b'{', b'{}'):
+        catalog.write_bytes(invalid)
+        run('--check', 1, 'catalog')
+    catalog.write_bytes(original_catalog)
     for path in [marker, task/'state', site/'runtime', folder.parent]:
         original = path.stat().st_mode
         try:

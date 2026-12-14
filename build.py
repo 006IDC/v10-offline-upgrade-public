@@ -16,7 +16,7 @@ dist.mkdir(exist_ok=True)
 package = dist/name
 with zipfile.ZipFile(package, 'w') as archive:
     for filename in ('README.md', 'LICENSE', 'catalog.json', 'upgrade.php', 'state/'):
-        info = zipfile.ZipInfo('v10-upgrade/' + filename, (2026, 12, 13, 16, 32, 0))
+        info = zipfile.ZipInfo('v10-upgrade/' + filename, (2026, 12, 14, 9, 18, 0))
         info.external_attr = (0o40700 << 16 | 16) if info.is_dir() else 0o100600 << 16
         data = b'' if info.is_dir() else Path(filename).read_bytes()
         archive.writestr(info, data, zipfile.ZIP_DEFLATED)

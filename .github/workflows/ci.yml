@@ -11,7 +11,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: bash .github/privacy.sh source
-      - name: Check CLI, recovery and all nine package manifests
+      - name: Check CLI, recovery and independent plugin manifests
         run: |
           php -l upgrade.php
           php -l test.php

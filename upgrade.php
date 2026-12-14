@@ -66,7 +66,7 @@ function verify(string $base, string $prefix, string $entry, array $files): void
 function run(string $root, bool $apply): int
 {
     $catalog = json_decode(file_get_contents(__DIR__ . '/catalog.json'), true);
-    if (count($catalog) !== 9) throw new RuntimeException('catalog');
+    if (!is_array($catalog) || !$catalog) throw new RuntimeException('catalog');
     $base = $root . '/public/plugins/';
     if (strpos(__DIR__ . '/', $root . '/public/') === 0) throw new RuntimeException('webroot');
     if (function_exists('posix_geteuid') && posix_geteuid() === 0) throw new RuntimeException('root');

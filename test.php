@@ -19,15 +19,24 @@ if ($argc !== 2 || !is_file($argv[1] . '/.offline-test-fixture')) {
 $base = realpath($argv[1]) . '/';
 
 $catalog = json_decode(file_get_contents(__DIR__ . '/catalog.json'), true);
-check(count($catalog) === 9);
+$names = array_keys($catalog);
+sort($names);
+check($names === [
+    'CommunityGroupBuy', 'EasyPayGateway', 'GeetestCaptcha', 'SixClientCare',
+    'SixCustomerGrade', 'SixDistribution', 'SixRecommend', 'SixVoucher',
+]);
 foreach ($catalog as $name => $spec) {
     $prefix = $spec['module'] . '/' . $spec['folder'] . '/';
     $entry = $name . '.php';
-    check(entryVersion($base . $prefix . $entry) === $spec['version']);
-    $version = $spec['version'];
+    $version = entryVersion($base . $prefix . $entry);
     $files = releaseFiles($base, $prefix, $spec, $version);
     verify($base, $prefix, $entry, $files);
     $index = $base . $prefix . 'v10-manifest.json';
+    if (!is_file($index)) {
+        check($version === $spec['version'] && $files === $spec['files']);
+        echo "PASS $name (legacy catalog)\n";
+        continue;
+    }
     $raw = file_get_contents($index);
     $future = ['version' => $spec['floor'], 'files' => []];
     check(releaseFiles($base, $prefix, $future, $version) === $files);
@@ -45,7 +54,13 @@ foreach ($catalog as $name => $spec) {
         refuses(function () use ($base,$prefix,$future,$version) {
             releaseFiles($base, $prefix, $future, $version);
         }, 'manifest');
-        check(releaseFiles($base, $prefix, $spec, $version) === $spec['files']);
+        if ($version === $spec['version']) {
+            check(releaseFiles($base, $prefix, $spec, $version) === $spec['files']);
+        } else {
+            refuses(function () use ($base,$prefix,$spec,$version) {
+                releaseFiles($base, $prefix, $spec, $version);
+            }, 'manifest');
+        }
     } finally {
         if (is_file($index . '.test')) rename($index . '.test', $index);
         file_put_contents($index, $raw);

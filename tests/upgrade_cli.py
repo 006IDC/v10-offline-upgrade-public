@@ -63,6 +63,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (task/'state').mkdir()
     catalog = task/'catalog.json'
     original_catalog = catalog.read_bytes()
+    # An old task may have left a pending receipt for an unrelated provider.
+    previous = task/'state'/(hashlib.sha256(str(site).encode()).hexdigest()+'-IdcsmartClientLevel-17.json')
+    previous.write_text('{"pending":"2.0.8"}')
     for invalid in (b'{', b'{}'):
         catalog.write_bytes(invalid)
         run('--check', 1, 'catalog')
@@ -78,7 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (site/'settings').write_text('{')
     for action in ('--check','--run'):
         run(action, 1, 'config')
-    assert not (site/'calls').exists() and not list((task/'state').iterdir())
+    assert not (site/'calls').exists() and list((task/'state').iterdir()) == [previous]
     (site/'settings').write_text('{}')
     run('--check', 0, 'READY')
     run('--run', 0, 'UPDATED')
@@ -90,6 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (site/'reject').unlink()
     run('--run', 1, 'review')
     assert (site/'calls').read_text() == 'xx'
+    assert previous.read_text() == '{"pending":"2.0.8"}'
     print('PASS permissions, config recovery, repeat, pending migration')
 
 
